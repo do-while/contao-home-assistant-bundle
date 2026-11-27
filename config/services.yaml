@@ -1,0 +1,15 @@
+#
+# @copyright  Softleister 2026
+# @package    contao-home-assistant-bundle
+# @license    LGPL-3.0-or-later
+# @see        https://github.com/do-while/contao-home-assistant-bundle
+#
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    Softleister\ContaoHomeAssistantBundle\:
+        resource: ../src/
+        exclude: ../src/{ContaoManager,ContaoHomeAssistantBundle.php}

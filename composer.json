@@ -1,0 +1,23 @@
+{
+    "name": "do-while/contao-home-assistant-bundle",
+    "description": "Provides selected Contao data to Home Assistant",
+    "type": "contao-bundle",
+    "license": "LGPL-3.0-or-later",
+    "require": {
+        "contao/core-bundle": "^5.7"
+    },
+    "require-dev": {
+        "contao/manager-plugin": "^2.0"
+    },
+    "conflict": {
+        "contao/manager-plugin": "<2.0 || >=3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Softleister\\ContaoHomeAssistantBundle\\": "src/"
+        }
+    },
+    "extra": {
+        "contao-manager-plugin": "Softleister\\ContaoHomeAssistantBundle\\ContaoManager\\Plugin"
+    }
+}
