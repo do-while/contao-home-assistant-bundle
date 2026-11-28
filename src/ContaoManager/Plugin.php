@@ -17,6 +17,7 @@ use Contao\ManagerPlugin\Bundle\BundlePluginInterface;
 use Contao\ManagerPlugin\Bundle\Config\BundleConfig;
 use Contao\ManagerPlugin\Bundle\Parser\ParserInterface;
 use Contao\ManagerPlugin\Routing\RoutingPluginInterface;
+use Contao\NewsletterBundle\ContaoNewsletterBundle;
 use Softleister\ContaoHomeAssistantBundle\ContaoHomeAssistantBundle;
 use Symfony\Component\Config\Loader\LoaderResolverInterface;
 use Symfony\Component\HttpKernel\KernelInterface;
@@ -28,7 +29,8 @@ class Plugin implements BundlePluginInterface, RoutingPluginInterface
     {
         return [
             BundleConfig::create( ContaoHomeAssistantBundle::class )
-                        ->setLoadAfter( [ ContaoCoreBundle::class ] ),
+                        // Die Newsletter-Erweiterung ist optional
+                        ->setLoadAfter( [ ContaoCoreBundle::class, ContaoNewsletterBundle::class ] ),
         ];
     }
 

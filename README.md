@@ -9,6 +9,7 @@ The counterpart in Home Assistant is the integration [ha-contao](https://github.
 ## Features
 
 - Number of active members for each shared member group
+- Number of active subscribers for each shared newsletter channel (with the newsletter bundle)
 - Optionally the versions of PHP, the database and Contao
 - Optionally the status of Contao: last cron run, maintenance mode, unpublished comments
 - Optionally the status of the database: size, connections, running queries
@@ -55,9 +56,11 @@ HOME_ASSISTANT_TOKEN=your-token
 
 As long as no token is set, the interface is switched off.
 
-### 2. Share member groups
+### 2. Share member groups and newsletter channels
 
-In the Contao back end, edit a member group, tick **Share with Home Assistant** in the section *Home Assistant* and save. No group is shared by default.
+In the Contao back end, edit a member group or a newsletter channel, tick **Share with Home Assistant** in the section *Home Assistant* and save. Nothing is shared by default.
+
+For a newsletter channel the active recipients are counted, which are the ones Contao sends the newsletter to.
 
 ### 3. System status (optional)
 
@@ -110,6 +113,9 @@ Authorization: Bearer <token>
     "member_groups": {
         "3": { "name": "Subscribers", "active": 42 }
     },
+    "newsletters": {
+        "1": { "name": "Monthly news", "subscribers": 120 }
+    },
     "system": {
         "versions": { "php": "8.4.0", "database": "10.11.6-MariaDB", "contao": "5.7.0" },
         "contao": { "maintenance": false, "last_cron": "2026-11-28T10:15:00+01:00", "unpublished_comments": 0 },
@@ -125,6 +131,7 @@ Authorization: Bearer <token>
 | `instance_id` | Identifier of the installation: `HOME_ASSISTANT_INSTANCE_ID` if set, otherwise a random value stored in the database |
 | `contao_version` | Installed Contao version |
 | `member_groups` | Shared and active groups, indexed by group ID |
+| `newsletters` | Shared newsletter channels, indexed by channel ID, empty without the newsletter bundle |
 | `system` | Shared blocks of the system status, empty if none is shared |
 
 | Status | Meaning |
@@ -135,7 +142,7 @@ Authorization: Bearer <token>
 
 ## Security and privacy
 
-- Transferred are the IDs, names and member counts of shared groups, the Contao version, the installation identifier and the shared blocks of the system status.
+- Transferred are the IDs, names and member counts of shared groups, the same for shared newsletter channels (no e-mail addresses), the Contao version, the installation identifier and the shared blocks of the system status.
 - Everyone who knows the token can read this data. Keep it secret, and replace it in `.env.local` if it may have leaked.
 - Without HTTPS the token is sent in plain text.
 
@@ -153,6 +160,7 @@ curl -i -H "Authorization: Bearer your-token" https://www.example.org/_homeassis
 | `404` with `not_configured` | `HOME_ASSISTANT_TOKEN` is missing, or the web server cannot read `.env.local` |
 | `401` although the token is correct | The web server does not pass the `Authorization` header to PHP |
 | `member_groups` is empty | No group is both shared and active |
+| `newsletters` is empty | No channel is shared, or the database has not been updated |
 | `500`, error mentioning `haShare` or `tl_home_assistant` | The database has not been updated |
 | `500` after updating the bundle | The application cache is outdated |
 
