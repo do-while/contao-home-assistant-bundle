@@ -10,6 +10,7 @@ The counterpart in Home Assistant is the integration [ha-contao](https://github.
 
 - Number of active members for each shared member group
 - Number of active subscribers for each shared newsletter channel (with the newsletter bundle)
+- Number of submissions and time of the last submission for each shared form
 - Optionally the versions of PHP, the database and Contao
 - Optionally the status of Contao: last cron run, maintenance mode, unpublished comments
 - Optionally the status of the database: size, connections, running queries
@@ -56,11 +57,13 @@ HOME_ASSISTANT_TOKEN=your-token
 
 As long as no token is set, the interface is switched off.
 
-### 2. Share member groups and newsletter channels
+### 2. Share member groups, newsletter channels and forms
 
-In the Contao back end, edit a member group or a newsletter channel, tick **Share with Home Assistant** in the section *Home Assistant* and save. Nothing is shared by default.
+In the Contao back end, edit a member group, a newsletter channel or a form, tick **Share with Home Assistant** in the section *Home Assistant* and save. Nothing is shared by default.
 
 For a newsletter channel the active recipients are counted, which are the ones Contao sends the newsletter to.
+
+For a form every successfully processed submission is counted from the time the form is shared. Nothing of the submitted content is stored or transferred. The back end shows the counters in the form settings. They are not part of the versions of a form, and a copied form starts at zero.
 
 ### 3. System status (optional)
 
@@ -116,6 +119,9 @@ Authorization: Bearer <token>
     "newsletters": {
         "1": { "name": "Monthly news", "subscribers": 120 }
     },
+    "forms": {
+        "1": { "name": "Contact", "submissions": 7, "last_submission": "2026-11-28T09:42:00+01:00" }
+    },
     "system": {
         "versions": { "php": "8.4.0", "database": "10.11.6-MariaDB", "contao": "5.7.0" },
         "contao": { "maintenance": false, "last_cron": "2026-11-28T10:15:00+01:00", "unpublished_comments": 0 },
@@ -132,6 +138,7 @@ Authorization: Bearer <token>
 | `contao_version` | Installed Contao version |
 | `member_groups` | Shared and active groups, indexed by group ID |
 | `newsletters` | Shared newsletter channels, indexed by channel ID, empty without the newsletter bundle |
+| `forms` | Shared forms, indexed by form ID; `last_submission` is missing as long as nothing has been submitted |
 | `system` | Shared blocks of the system status, empty if none is shared |
 
 | Status | Meaning |
@@ -142,7 +149,7 @@ Authorization: Bearer <token>
 
 ## Security and privacy
 
-- Transferred are the IDs, names and member counts of shared groups, the same for shared newsletter channels (no e-mail addresses), the Contao version, the installation identifier and the shared blocks of the system status.
+- Transferred are the IDs, names and member counts of shared groups, the same for shared newsletter channels (no e-mail addresses), the names and submission counters of shared forms (no content), the Contao version, the installation identifier and the shared blocks of the system status.
 - Everyone who knows the token can read this data. Keep it secret, and replace it in `.env.local` if it may have leaked.
 - Without HTTPS the token is sent in plain text.
 
