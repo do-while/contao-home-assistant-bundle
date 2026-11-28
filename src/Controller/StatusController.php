@@ -16,6 +16,7 @@ use Contao\CoreBundle\ContaoCoreBundle;
 use Contao\StringUtil;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Softleister\ContaoHomeAssistantBundle\Counters;
 use Softleister\ContaoHomeAssistantBundle\Forms;
 use Softleister\ContaoHomeAssistantBundle\NewsletterChannels;
 use Softleister\ContaoHomeAssistantBundle\SystemStatus;
@@ -37,6 +38,7 @@ class StatusController
         private readonly SystemStatus $systemStatus,
         private readonly NewsletterChannels $newsletterChannels,
         private readonly Forms $forms,
+        private readonly Counters $counters,
         #[Autowire( env: 'default::HOME_ASSISTANT_TOKEN' )]
         private readonly string|null $token,
         #[Autowire( env: 'default::HOME_ASSISTANT_INSTANCE_ID' )]
@@ -67,6 +69,7 @@ class StatusController
             'member_groups'  => (object) $this->getMemberGroups( ),
             'newsletters'    => (object) $this->newsletterChannels->collect( ),
             'forms'          => (object) $this->forms->collect( ),
+            'counters'       => (object) $this->counters->collect( ),
             'system'         => (object) $this->systemStatus->collect( ),
         ] );
     }

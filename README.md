@@ -11,6 +11,7 @@ The counterpart in Home Assistant is the integration [ha-contao](https://github.
 - Number of active members for each shared member group
 - Number of active subscribers for each shared newsletter channel (with the newsletter bundle)
 - Number of submissions and time of the last submission for each shared form
+- Your own counters for any database column, defined in the configuration
 - Optionally the versions of PHP, the database and Contao
 - Optionally the status of Contao: last cron run, maintenance mode, unpublished comments
 - Optionally the status of the database: size, connections, running queries
@@ -94,6 +95,39 @@ HOME_ASSISTANT_INSTANCE_ID=my-staging-website
 
 Set it before adding the website to Home Assistant. If you change the identifier of a website which has already been added, remove it there and add it again.
 
+## Your own counters
+
+Additional values of your installation can be counted without programming. Define them in `config/config.yaml` in the root directory of your Contao installation:
+
+```yaml
+contao_home_assistant:
+    counters:
+        female_members:                 # unique key
+            label: Female members       # name in Home Assistant
+            table: tl_member            # database table
+            column: gender              # column of the table
+            value: female               # value to count
+        stripe:
+            label: Stripe members
+            table: tl_member
+            column: isStripe            # without value: every record in which the column is set
+```
+
+Rebuild the application cache after every change.
+
+| Option | Required | Meaning |
+|---|---|---|
+| `label` | yes | Name of the counter |
+| `table` | yes | Database table |
+| `column` | yes | Column of this table |
+| `value` | no | Counts records which have exactly this value, or contain it in a multiple selection. Upper and lower case matter. Without `value`, records are counted in which the column is neither empty nor `0`. |
+| `separator` | no | For columns which hold several values as text, for example `','`. Lists stored by Contao and JSON lists are recognised without it. |
+| `active_only` | no | Default `true` |
+
+With `active_only`, only active records are counted, depending on which of these columns the table has: `disable` (not set), `published` (set), `start` and `stop` (current time within the period, as Unix timestamps). Set it to `false` to count all records, or if your table uses these column names differently.
+
+A counter whose table or column does not exist is left out, without an entry in the log. Check the spelling if a counter is missing. Only label and number are transferred. Be aware that a very small number can reveal something about individual persons.
+
 ## What counts as active
 
 The same rule applies to groups and members: not deactivated, and the current time is within *Activate on* and *Deactivate on*, if these are set.
@@ -122,6 +156,9 @@ Authorization: Bearer <token>
     "forms": {
         "1": { "name": "Contact", "submissions": 7, "last_submission": "2026-11-28T09:42:00+01:00" }
     },
+    "counters": {
+        "female_members": { "name": "Female members", "count": 23 }
+    },
     "system": {
         "versions": { "php": "8.4.0", "database": "10.11.6-MariaDB", "contao": "5.7.0" },
         "contao": { "maintenance": false, "last_cron": "2026-11-28T10:15:00+01:00", "unpublished_comments": 0 },
@@ -139,6 +176,7 @@ Authorization: Bearer <token>
 | `member_groups` | Shared and active groups, indexed by group ID |
 | `newsletters` | Shared newsletter channels, indexed by channel ID, empty without the newsletter bundle |
 | `forms` | Shared forms, indexed by form ID; `last_submission` is missing as long as nothing has been submitted |
+| `counters` | Your own counters, indexed by their key |
 | `system` | Shared blocks of the system status, empty if none is shared |
 
 | Status | Meaning |
