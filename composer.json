@@ -1,9 +1,21 @@
 {
     "name": "do-while/contao-home-assistant-bundle",
-    "description": "Provides selected Contao data to Home Assistant",
+    "description": "Connects Contao and Home Assistant: shows member, newsletter, form and system data as sensors, and sensor values on your website",
     "type": "contao-bundle",
     "license": "LGPL-3.0-or-later",
+    "homepage": "https://www.softleister.de",
+    "authors": [
+        {
+            "name": "Softleister",
+            "homepage": "https://www.softleister.de"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/do-while/contao-home-assistant-bundle/issues",
+        "source": "https://github.com/do-while/contao-home-assistant-bundle"
+    },
     "require": {
+        "php": "^8.3",
         "contao/core-bundle": "^5.7"
     },
     "require-dev": {

@@ -1,0 +1,23 @@
+/**
+ * @copyright  Softleister 2026
+ * @package    contao-home-assistant-bundle
+ * @license    LGPL-3.0-or-later
+ * @see        https://github.com/do-while/contao-home-assistant-bundle
+ *
+ */
+
+/*
+ * Grundgestaltung der mit {{ha::…}} eingefügten Werte.
+ * :where( ) hat keine Spezifität, deshalb gewinnt jede eigene Regel der Website,
+ * unabhängig davon, in welcher Reihenfolge die Dateien geladen werden.
+ */
+
+/* Veralteter Wert */
+:where(.ha-stale) {
+    text-decoration: line-through;
+}
+
+/* Kein Wert vorhanden oder nie empfangen */
+:where(.ha-unavailable, .ha-missing)::after {
+    content: "n/a";
+}

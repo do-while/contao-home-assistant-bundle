@@ -24,5 +24,6 @@ $GLOBALS['TL_DCA']['tl_home_assistant'] = [
         'id'          => [ 'sql' => [ 'type' => 'integer', 'unsigned' => true, 'default' => 0 ] ],
         'tstamp'      => [ 'sql' => [ 'type' => 'integer', 'unsigned' => true, 'default' => 0 ] ],
         'instance_id' => [ 'sql' => [ 'type' => 'string', 'length' => 32, 'default' => '' ] ],
+        'live_key'    => [ 'sql' => [ 'type' => 'string', 'length' => 64, 'default' => '' ] ],
     ],
 ];

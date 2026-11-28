@@ -15,9 +15,9 @@ namespace Softleister\ContaoHomeAssistantBundle\Controller;
 use Contao\CoreBundle\ContaoCoreBundle;
 use Contao\StringUtil;
 use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Softleister\ContaoHomeAssistantBundle\Counters;
 use Softleister\ContaoHomeAssistantBundle\Forms;
+use Softleister\ContaoHomeAssistantBundle\Installation;
 use Softleister\ContaoHomeAssistantBundle\NewsletterChannels;
 use Softleister\ContaoHomeAssistantBundle\SystemStatus;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -31,6 +31,9 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route( '/_homeassistant/status', name: 'contao_home_assistant_status', methods: [ 'GET' ] )]
 class StatusController
 {
+    // Kürzere Token könnte man erraten, sie gelten als nicht eingerichtet
+    public const MIN_TOKEN_LENGTH = 32;
+
     private const API_VERSION = 1;
 
     public function __construct(
@@ -39,6 +42,7 @@ class StatusController
         private readonly NewsletterChannels $newsletterChannels,
         private readonly Forms $forms,
         private readonly Counters $counters,
+        private readonly Installation $installation,
         #[Autowire( env: 'default::HOME_ASSISTANT_TOKEN' )]
         private readonly string|null $token,
         #[Autowire( env: 'default::HOME_ASSISTANT_INSTANCE_ID' )]
@@ -49,8 +53,8 @@ class StatusController
 
     public function __invoke( Request $request ): JsonResponse
     {
-        // Ohne konfiguriertes Token ist die Schnittstelle abgeschaltet
-        if( ( $this->token === null ) || ( $this->token === '' ) )
+        // Ohne ausreichend langes Token ist die Schnittstelle abgeschaltet
+        if( strlen( (string) $this->token ) < self::MIN_TOKEN_LENGTH )
         {
             return new JsonResponse( [ 'error' => 'not_configured' ], Response::HTTP_NOT_FOUND );
         }
@@ -64,7 +68,7 @@ class StatusController
 
         return new JsonResponse( [
             'api_version'    => self::API_VERSION,
-            'instance_id'    => $this->instanceId ?: $this->getStoredInstanceId( ),
+            'instance_id'    => $this->instanceId ?: $this->installation->getInstanceId( ),
             'contao_version' => ContaoCoreBundle::getVersion( ),
             'member_groups'  => (object) $this->getMemberGroups( ),
             'newsletters'    => (object) $this->newsletterChannels->collect( ),
@@ -72,35 +76,6 @@ class StatusController
             'counters'       => (object) $this->counters->collect( ),
             'system'         => (object) $this->systemStatus->collect( ),
         ] );
-    }
-
-    /**
-     * Zufällige Kennung der Installation, wird beim ersten Aufruf erzeugt
-     */
-    private function getStoredInstanceId( ): string
-    {
-        $query      = "SELECT instance_id FROM tl_home_assistant WHERE id = 1";
-        $instanceId = $this->connection->fetchOne( $query );
-
-        if( $instanceId === false )
-        {
-            try
-            {
-                $this->connection->insert( 'tl_home_assistant', [
-                    'id'          => 1,
-                    'tstamp'      => time( ),
-                    'instance_id' => bin2hex( random_bytes( 16 ) ),
-                ] );
-            }
-            catch( UniqueConstraintViolationException )
-            {
-                // Ein gleichzeitiger Aufruf war schneller
-            }
-
-            $instanceId = $this->connection->fetchOne( $query );
-        }
-
-        return $instanceId;
     }
 
     /**
