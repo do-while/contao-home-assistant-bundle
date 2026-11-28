@@ -15,6 +15,7 @@ namespace Softleister\ContaoHomeAssistantBundle\Controller;
 use Contao\CoreBundle\ContaoCoreBundle;
 use Contao\StringUtil;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -32,8 +33,6 @@ class StatusController
         private readonly Connection $connection,
         #[Autowire( env: 'default::HOME_ASSISTANT_TOKEN' )]
         private readonly string|null $token,
-        #[Autowire( '%kernel.secret%' )]
-        private readonly string $secret,
         #[Autowire( env: 'default::HOME_ASSISTANT_INSTANCE_ID' )]
         private readonly string|null $instanceId,
     )
@@ -57,10 +56,39 @@ class StatusController
 
         return new JsonResponse( [
             'api_version'    => self::API_VERSION,
-            'instance_id'    => $this->instanceId ?: substr( hash_hmac( 'sha256', 'contao-home-assistant', $this->secret ), 0, 32 ),
+            'instance_id'    => $this->instanceId ?: $this->getStoredInstanceId( ),
             'contao_version' => ContaoCoreBundle::getVersion( ),
             'member_groups'  => (object) $this->getMemberGroups( ),
         ] );
+    }
+
+    /**
+     * Zufällige Kennung der Installation, wird beim ersten Aufruf erzeugt
+     */
+    private function getStoredInstanceId( ): string
+    {
+        $query      = "SELECT instance_id FROM tl_home_assistant WHERE id = 1";
+        $instanceId = $this->connection->fetchOne( $query );
+
+        if( $instanceId === false )
+        {
+            try
+            {
+                $this->connection->insert( 'tl_home_assistant', [
+                    'id'          => 1,
+                    'tstamp'      => time( ),
+                    'instance_id' => bin2hex( random_bytes( 16 ) ),
+                ] );
+            }
+            catch( UniqueConstraintViolationException )
+            {
+                // Ein gleichzeitiger Aufruf war schneller
+            }
+
+            $instanceId = $this->connection->fetchOne( $query );
+        }
+
+        return $instanceId;
     }
 
     /**

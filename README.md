@@ -57,7 +57,7 @@ In the Contao back end, edit a member group, tick **Share with Home Assistant** 
 
 ### 3. Only for copied installations
 
-Home Assistant tells websites apart by an identifier which is derived from `APP_SECRET`. If one installation is a copy of another, for example a staging and a live website, both have the same identifier and only one of them can be added. In this case set a different one in `.env.local` of the copy:
+Home Assistant tells websites apart by a random identifier which the bundle creates on the first request and stores in the database. If one installation is a copy of another including its database, for example a staging and a live website, both have the same identifier and only one of them can be added. In this case set a different one in `.env.local` of the copy:
 
 ```
 HOME_ASSISTANT_INSTANCE_ID=my-staging-website
@@ -93,7 +93,7 @@ Authorization: Bearer <token>
 | Field | Meaning |
 |---|---|
 | `api_version` | Version of this interface |
-| `instance_id` | Identifier of the installation: `HOME_ASSISTANT_INSTANCE_ID` if set, otherwise derived from `APP_SECRET` |
+| `instance_id` | Identifier of the installation: `HOME_ASSISTANT_INSTANCE_ID` if set, otherwise a random value stored in the database |
 | `contao_version` | Installed Contao version |
 | `member_groups` | Shared and active groups, indexed by group ID |
 
@@ -123,7 +123,8 @@ curl -i -H "Authorization: Bearer your-token" https://www.example.org/_homeassis
 | `404` with `not_configured` | `HOME_ASSISTANT_TOKEN` is missing, or the web server cannot read `.env.local` |
 | `401` although the token is correct | The web server does not pass the `Authorization` header to PHP |
 | `member_groups` is empty | No group is both shared and active |
-| Error mentioning the column `haShare` | The database has not been updated |
+| `500`, error mentioning `haShare` or `tl_home_assistant` | The database has not been updated |
+| `500` after updating the bundle | The application cache is outdated |
 
 ## License
 
