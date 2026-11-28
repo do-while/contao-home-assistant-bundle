@@ -107,10 +107,10 @@ contao_home_assistant:
             table: tl_member            # database table
             column: gender              # column of the table
             value: female               # value to count
-        stripe:
-            label: Stripe members
+        members_with_login:
+            label: Members with login
             table: tl_member
-            column: isStripe            # without value: every record in which the column is set
+            column: login               # without value: every record in which the column is set
 ```
 
 Rebuild the application cache after every change.
