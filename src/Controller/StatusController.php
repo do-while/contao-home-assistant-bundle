@@ -16,6 +16,7 @@ use Contao\CoreBundle\ContaoCoreBundle;
 use Contao\StringUtil;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Softleister\ContaoHomeAssistantBundle\SystemStatus;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,6 +32,7 @@ class StatusController
 
     public function __construct(
         private readonly Connection $connection,
+        private readonly SystemStatus $systemStatus,
         #[Autowire( env: 'default::HOME_ASSISTANT_TOKEN' )]
         private readonly string|null $token,
         #[Autowire( env: 'default::HOME_ASSISTANT_INSTANCE_ID' )]
@@ -59,6 +61,7 @@ class StatusController
             'instance_id'    => $this->instanceId ?: $this->getStoredInstanceId( ),
             'contao_version' => ContaoCoreBundle::getVersion( ),
             'member_groups'  => (object) $this->getMemberGroups( ),
+            'system'         => (object) $this->systemStatus->collect( ),
         ] );
     }
 

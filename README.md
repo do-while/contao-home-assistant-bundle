@@ -9,6 +9,10 @@ The counterpart in Home Assistant is the integration [ha-contao](https://github.
 ## Features
 
 - Number of active members for each shared member group
+- Optionally the versions of PHP, the database and Contao
+- Optionally the status of Contao: last cron run, maintenance mode, unpublished comments
+- Optionally the status of the database: size, connections, running queries
+- Optionally the load of the server
 - Read-only interface, protected by a token
 - No personal data of your members is transferred
 
@@ -55,7 +59,26 @@ As long as no token is set, the interface is switched off.
 
 In the Contao back end, edit a member group, tick **Share with Home Assistant** in the section *Home Assistant* and save. No group is shared by default.
 
-### 3. Only for copied installations
+### 3. System status (optional)
+
+In the Contao back end, open the system settings and select the areas you want to share under **Share system status** in the section *Home Assistant*. Nothing is shared by default.
+
+| Area | Content |
+|---|---|
+| Versions | Versions of PHP (as used by the web server), the database and Contao |
+| Contao | Time of the last cron run, whether the maintenance mode is active for at least one website root, and the number of unpublished comments (only with the comments bundle) |
+| Database | Size of the database of this installation, open and maximum connections, running queries (including the one of this request) |
+| Server | Load average of the last 1, 5 and 15 minutes, not available on Windows |
+
+Connections, running queries and the load describe the whole server, which on shared hosting includes other customers.
+
+Every value is read on its own. A value which is not available, for example because your host does not allow to read it, is left out; a block without any value is left out completely. This is not written to the log, as it would create an entry with every request.
+
+The maintenance mode reported here is the one of the website roots. While the maintenance mode of the whole installation (Contao Manager) is active, the interface answers with `503`.
+
+How current the last cron run is depends on your cron setup. With a cron job which runs every minute on the command line it is only a few minutes old at most. If the cron is only triggered by visits of the website, it can be an hour old or more.
+
+### 4. Only for copied installations
 
 Home Assistant tells websites apart by a random identifier which the bundle creates on the first request and stores in the database. If one installation is a copy of another including its database, for example a staging and a live website, both have the same identifier and only one of them can be added. In this case set a different one in `.env.local` of the copy:
 
@@ -86,6 +109,12 @@ Authorization: Bearer <token>
     "contao_version": "5.7.0",
     "member_groups": {
         "3": { "name": "Subscribers", "active": 42 }
+    },
+    "system": {
+        "versions": { "php": "8.4.0", "database": "10.11.6-MariaDB", "contao": "5.7.0" },
+        "contao": { "maintenance": false, "last_cron": "2026-11-28T10:15:00+01:00", "unpublished_comments": 0 },
+        "database": { "size_bytes": 12582912, "connections": 3, "max_connections": 151, "running_queries": 1 },
+        "server": { "load_1": 0.42, "load_5": 0.35, "load_15": 0.3 }
     }
 }
 ```
@@ -96,6 +125,7 @@ Authorization: Bearer <token>
 | `instance_id` | Identifier of the installation: `HOME_ASSISTANT_INSTANCE_ID` if set, otherwise a random value stored in the database |
 | `contao_version` | Installed Contao version |
 | `member_groups` | Shared and active groups, indexed by group ID |
+| `system` | Shared blocks of the system status, empty if none is shared |
 
 | Status | Meaning |
 |---|---|
@@ -105,7 +135,7 @@ Authorization: Bearer <token>
 
 ## Security and privacy
 
-- Transferred are the IDs, names and member counts of shared groups, the Contao version and the installation identifier.
+- Transferred are the IDs, names and member counts of shared groups, the Contao version, the installation identifier and the shared blocks of the system status.
 - Everyone who knows the token can read this data. Keep it secret, and replace it in `.env.local` if it may have leaked.
 - Without HTTPS the token is sent in plain text.
 
